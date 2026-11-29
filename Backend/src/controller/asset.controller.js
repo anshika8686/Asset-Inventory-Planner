@@ -168,6 +168,7 @@ async function updateAssetController(req, res) {
       _id,
       assetAgeYears,
       nextMaintenanceDate,
+      maintenanceHistory,
       createdBy,
       updatedBy,
       ...updates
@@ -233,6 +234,64 @@ async function updateAssetController(req, res) {
   }
 }
 
+// Record new maintenance
+async function recordMaintenanceController(req, res) {
+  try {
+    const { maintenanceDate } = req.body;
+
+    if (!maintenanceDate || isNaN(new Date(maintenanceDate).getTime())) {
+      return res.status(400).json({
+        message: "A valid maintenance date is required",
+      });
+    }
+
+    const asset = await Asset.findById(req.params.id);
+
+    if (!asset) {
+      return res.status(404).json({
+        message: "Asset not found",
+      });
+    }
+
+    // Add a new entry without deleting previous history
+    asset.maintenanceHistory.push({
+      maintenanceDate: new Date(maintenanceDate),
+      updatedBy: req.user.userId,
+    });
+
+    // Update the latest maintenance date
+    asset.lastMaintenanceDate = new Date(maintenanceDate);
+
+    // Calculate the next maintenance date
+    asset.nextMaintenanceDate = calculateNextMaintenanceDate(
+      asset.lastMaintenanceDate,
+      asset.maintenanceIntervalDays
+    );
+
+    // Update the asset's last editor
+    asset.updatedBy = req.user.userId;
+
+    // Recalculate maintenance priority
+    const {
+      maintenancePriorityScore,
+      maintenancePriority,
+    } = calculateMaintenancePriority(asset);
+
+    asset.maintenancePriorityScore = maintenancePriorityScore;
+    asset.maintenancePriority = maintenancePriority;
+
+    await asset.save();
+
+    return res.status(200).json({
+      message: "Maintenance recorded successfully",
+      asset: formatAsset(asset),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+}
 
 // Delete an asset
 async function deleteAssetController(req, res) {
@@ -251,10 +310,12 @@ async function deleteAssetController(req, res) {
   }
 }
 
+
 module.exports = {
   createAssetController,
   getAllAssetsController,
   getAssetController,
   updateAssetController,
+  recordMaintenanceController,
   deleteAssetController,
 };

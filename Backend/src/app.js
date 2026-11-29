@@ -22,6 +22,7 @@ const dashboardRouter=require("./routes/dashboard.routes")
 const assetRouter=require("./routes/asset.routes");
 const assetConfigrouter=require("./routes/assetConfig.routes")
 const AssetInfoRouter=require("./routes/assetInfo.routes");
+
 app.use("/api/auth", authRouter);
 app.use("/api/asset",assetRouter);
 app.use("/api/config",assetConfigrouter);

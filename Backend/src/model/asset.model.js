@@ -63,6 +63,23 @@ const assetSchema = new mongoose.Schema(
       min: 1,
     },
 
+    maintenanceHistory: [
+      {
+        maintenanceDate: {
+          type: Date,
+          required: true,
+        },
+        updatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+
     readings: [
       {
         parameter: {
@@ -100,15 +117,15 @@ const assetSchema = new mongoose.Schema(
     },
 
     maintenancePriorityScore: {
-  type: Number,
-  default: null
-},
+      type: Number,
+      default: null,
+    },
 
-maintenancePriority: {
-  type: String,
-  enum: ["Low", "Medium", "High", "Critical", "Not Assessed"],
-  default: "Not Assessed"
-},
+    maintenancePriority: {
+      type: String,
+      enum: ["Low", "Medium", "High", "Critical", "Not Assessed"],
+      default: "Not Assessed",
+    },
 
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
