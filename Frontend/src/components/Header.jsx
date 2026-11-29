@@ -1,6 +1,5 @@
 
 import { useLocation } from "react-router-dom";
-import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import useAuth from "../hooks/Auth.hook";
@@ -37,10 +36,6 @@ function Header() {
           Monitor and manage your industrial assets
         </p>
       </div>
-
-      <button className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
-        <Bell size={21} />
-      </button>
 
       <div className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
         <h2 className="text-lg font-semibold text-gray-800">
