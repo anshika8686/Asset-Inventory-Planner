@@ -138,7 +138,7 @@ async function getAllAssetsController(req, res) {
 // Get a single asset
 async function getAssetController(req, res) {
   try {
-    const asset = await Asset.findById(req.params.id);
+    const asset = await Asset.findById(req.params.id).populate("maintenanceHistory.updatedBy", "name email");;
 
     if (!asset) {
       return res.status(404).json({ message: "Asset not found" });

@@ -142,6 +142,25 @@ export const AssetProvider = ({ children }) => {
     }
   };
 
+  // Record maintenance
+const recordMaintenance = async (id, maintenanceDate) => {
+  try {
+    setError(null);
+
+    const response = await assetService.recordMaintenance(
+      id,
+      maintenanceDate
+    );
+
+    await fetchAssets();
+
+    return response;
+  } catch (error) {
+    setError(error.response?.data?.message || error.message);
+    throw error;
+  }
+};
+
   // Load shared data when the provider mounts
   useEffect(() => {
     fetchAssets().catch(() => {});
@@ -166,7 +185,8 @@ export const AssetProvider = ({ children }) => {
     getAssetById,
     createAsset,
     updateAsset,
-    deleteAsset
+    deleteAsset,
+    recordMaintenance
   };
 
   return (
