@@ -103,6 +103,10 @@ const assetSchema = new mongoose.Schema(
           enum: ["automatic", "manual", "not-assessed"],
           default: "not-assessed",
         },
+        updatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
       },
     ],
     healthScore: {

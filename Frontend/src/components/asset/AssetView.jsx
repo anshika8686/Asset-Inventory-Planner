@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { X } from "lucide-react";
 import { getMaintenanceStatus } from "./AssetTable";
@@ -12,9 +11,7 @@ const formatDate = (date) => {
 const DetailItem = ({ label, value }) => (
   <div>
     <p className="text-xs text-slate-500">{label}</p>
-    <p className="mt-1 text-sm font-medium text-slate-800">
-      {value ?? "—"}
-    </p>
+    <p className="mt-1 text-sm font-medium text-slate-800">{value ?? "—"}</p>
   </div>
 );
 
@@ -52,7 +49,6 @@ const AssetView = ({ asset, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6">
-
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-800">Asset Details</h2>
@@ -71,8 +67,18 @@ const AssetView = ({ asset, onClose }) => {
             <DetailItem label="Manufacturer" value={asset.manufacturer} />
             <DetailItem label="Model" value={asset.model} />
             <DetailItem label="Serial Number" value={asset.serialNumber} />
-            <DetailItem label="Installation Date" value={formatDate(asset.installationDate)} />
-            <DetailItem label="Expected Service Life" value={asset.expectedServiceLifeYears ? `${asset.expectedServiceLifeYears} years` : "—"} />
+            <DetailItem
+              label="Installation Date"
+              value={formatDate(asset.installationDate)}
+            />
+            <DetailItem
+              label="Expected Service Life"
+              value={
+                asset.expectedServiceLifeYears
+                  ? `${asset.expectedServiceLifeYears} years`
+                  : "—"
+              }
+            />
             <DetailItem label="Criticality" value={asset.criticality} />
           </div>
         </section>
@@ -82,9 +88,18 @@ const AssetView = ({ asset, onClose }) => {
           <h3 className="mb-4 font-semibold">Current Condition</h3>
           <div className="grid grid-cols-2 gap-5">
             <DetailItem label="Health Status" value={asset.healthStatus} />
-            <DetailItem label="Asset Health Index (AHI)" value={asset.healthScore ?? "Not Assessed"} />
-            <DetailItem label="Maintenance Priority" value={asset.maintenancePriority} />
-            <DetailItem label="Maintenance Priority Index (MPI)" value={asset.maintenancePriorityScore ?? "Not Assessed"} />
+            <DetailItem
+              label="Asset Health Index (AHI)"
+              value={asset.healthScore ?? "Not Assessed"}
+            />
+            <DetailItem
+              label="Maintenance Priority"
+              value={asset.maintenancePriority}
+            />
+            <DetailItem
+              label="Maintenance Priority Index (MPI)"
+              value={asset.maintenancePriorityScore ?? "Not Assessed"}
+            />
           </div>
         </section>
 
@@ -97,10 +112,17 @@ const AssetView = ({ asset, onClose }) => {
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="p-3">Parameter</th>
-                    <th className="p-3">Value</th>
-                    <th className="p-3">Condition</th>
-                    <th className="p-3">Assessment</th>
+                    {[
+                      "Parameter",
+                      "Value",
+                      "Condition",
+                      "Assessment",
+                      "Updated By",
+                    ].map((heading) => (
+                      <th key={heading} className="p-3">
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -108,8 +130,15 @@ const AssetView = ({ asset, onClose }) => {
                     <tr key={index} className="border-t">
                       <td className="p-3">{reading.parameter}</td>
                       <td className="p-3">{reading.value ?? "—"}</td>
-                      <td className="p-3">{reading.condition || "Not Assessed"}</td>
+                      <td className="p-3">
+                        {reading.condition || "Not Assessed"}
+                      </td>
                       <td className="p-3">{reading.assessmentType || "—"}</td>
+                      <td className="p-3">
+                        {reading.updatedBy?.name ||
+                          reading.updatedBy?.email ||
+                          "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -124,10 +153,26 @@ const AssetView = ({ asset, onClose }) => {
         <section className="mt-7">
           <h3 className="mb-4 font-semibold">Maintenance Information</h3>
           <div className="grid grid-cols-2 gap-5">
-            <DetailItem label="Last Maintenance Date" value={formatDate(asset.lastMaintenanceDate)} />
-            <DetailItem label="Next Maintenance Date" value={formatDate(asset.nextMaintenanceDate)} />
-            <DetailItem label="Maintenance Interval" value={asset.maintenanceIntervalDays ? `${asset.maintenanceIntervalDays} days` : "—"} />
-            <DetailItem label="Maintenance Status" value={getMaintenanceStatus(asset.nextMaintenanceDate)} />
+            <DetailItem
+              label="Last Maintenance Date"
+              value={formatDate(asset.lastMaintenanceDate)}
+            />
+            <DetailItem
+              label="Next Maintenance Date"
+              value={formatDate(asset.nextMaintenanceDate)}
+            />
+            <DetailItem
+              label="Maintenance Interval"
+              value={
+                asset.maintenanceIntervalDays
+                  ? `${asset.maintenanceIntervalDays} days`
+                  : "—"
+              }
+            />
+            <DetailItem
+              label="Maintenance Status"
+              value={getMaintenanceStatus(asset.nextMaintenanceDate)}
+            />
           </div>
         </section>
 
@@ -135,7 +180,10 @@ const AssetView = ({ asset, onClose }) => {
         <section className="mt-7 rounded-lg border p-4">
           <h3 className="mb-4 font-semibold">Record Maintenance</h3>
 
-          <form onSubmit={handleMaintenance} className="flex flex-wrap items-end gap-3">
+          <form
+            onSubmit={handleMaintenance}
+            className="flex flex-wrap items-end gap-3"
+          >
             <div className="flex-1">
               <label className="mb-2 block text-sm">Maintenance Date</label>
               <input
@@ -179,12 +227,19 @@ const AssetView = ({ asset, onClose }) => {
                   {[...history].reverse().map((item, index) => (
                     <tr key={item._id || index} className="border-t">
                       <td className="p-3">{asset.assetId}</td>
-                      <td className="p-3">{formatDate(item.maintenanceDate)}</td>
                       <td className="p-3">
-                        {item.updatedBy?.name || item.updatedBy?.email || item.updatedBy || "—"}
+                        {formatDate(item.maintenanceDate)}
                       </td>
                       <td className="p-3">
-                        {item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN") : "—"}
+                        {item.updatedBy?.name ||
+                          item.updatedBy?.email ||
+                          item.updatedBy ||
+                          "—"}
+                      </td>
+                      <td className="p-3">
+                        {item.createdAt
+                          ? new Date(item.createdAt).toLocaleString("en-IN")
+                          : "—"}
                       </td>
                     </tr>
                   ))}
@@ -192,17 +247,21 @@ const AssetView = ({ asset, onClose }) => {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-slate-500">No maintenance history available.</p>
+            <p className="text-sm text-slate-500">
+              No maintenance history available.
+            </p>
           )}
         </section>
 
         {/* Close */}
         <div className="mt-7 flex justify-end">
-          <button onClick={onClose} className="rounded-lg bg-slate-100 px-5 py-2 text-sm">
+          <button
+            onClick={onClose}
+            className="rounded-lg bg-slate-100 px-5 py-2 text-sm"
+          >
             Close
           </button>
         </div>
-
       </div>
     </div>
   );
