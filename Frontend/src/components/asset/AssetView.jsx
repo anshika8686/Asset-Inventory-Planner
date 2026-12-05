@@ -90,7 +90,7 @@ const AssetView = ({ asset, onClose }) => {
             <DetailItem label="Health Status" value={asset.healthStatus} />
             <DetailItem
               label="Asset Health Index (AHI)"
-              value={asset.healthScore ?? "Not Assessed"}
+              value={asset.healthStatus === "Not Assessed" ? "Not Assessed" : (asset.healthScore ?? "Not Assessed")}
             />
             <DetailItem
               label="Maintenance Priority"

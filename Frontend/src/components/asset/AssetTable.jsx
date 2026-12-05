@@ -116,7 +116,7 @@ const AssetTable = ({
                 </td>
 
                 <td className="px-5 py-4 text-slate-600">
-                  {asset.healthIndexScore ?? "—"}
+                  {asset.healthStatus === "Not Assessed" ? "—" : (asset.healthScore ?? "—")}
                 </td>
 
                 <td className="px-5 py-4 text-slate-600">

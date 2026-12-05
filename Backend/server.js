@@ -1,4 +1,4 @@
-
+//Start the server
 require("dotenv").config();
 
 const app = require("./src/app");
