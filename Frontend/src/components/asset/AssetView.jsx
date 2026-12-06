@@ -1,11 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { getMaintenanceStatus } from "./AssetTable";
 import useAsset from "../../hooks/Asset.hook";
 
 const formatDate = (date) => {
   if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-IN");
+
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
+  return parsedDate.toLocaleDateString("en-IN", { timeZone: "UTC" });
+};
+
+const getLocalTodayDate = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 };
 
 const DetailItem = ({ label, value }) => (
@@ -18,24 +31,36 @@ const DetailItem = ({ label, value }) => (
 const AssetView = ({ asset, onClose }) => {
   const { recordMaintenance, getAssetById } = useAsset();
 
+  const [currentAsset, setCurrentAsset] = useState(asset);
   const [maintenanceDate, setMaintenanceDate] = useState("");
-  const [history, setHistory] = useState(asset.maintenanceHistory || []);
+  const [history, setHistory] = useState(asset?.maintenanceHistory || []);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  if (!asset) return null;
+  useEffect(() => {
+    setCurrentAsset(asset);
+    setHistory(asset?.maintenanceHistory || []);
+  }, [asset]);
+
+  if (!currentAsset) return null;
 
   const handleMaintenance = async (e) => {
     e.preventDefault();
+
+    if (maintenanceDate > getLocalTodayDate()) {
+      setMessage("Maintenance date cannot be in the future.");
+      return;
+    }
 
     try {
       setLoading(true);
       setMessage("");
 
-      await recordMaintenance(asset._id, maintenanceDate);
+      await recordMaintenance(currentAsset._id, maintenanceDate);
 
-      const updatedAsset = await getAssetById(asset._id);
+      const updatedAsset = await getAssetById(currentAsset._id);
 
+      setCurrentAsset(updatedAsset);
       setHistory(updatedAsset.maintenanceHistory || []);
       setMaintenanceDate("");
       setMessage("Maintenance recorded successfully.");
@@ -61,25 +86,25 @@ const AssetView = ({ asset, onClose }) => {
         <section>
           <h3 className="mb-4 font-semibold">Basic Information</h3>
           <div className="grid grid-cols-2 gap-5">
-            <DetailItem label="Asset ID" value={asset.assetId} />
-            <DetailItem label="Asset Name" value={asset.assetName} />
-            <DetailItem label="Category" value={asset.category} />
-            <DetailItem label="Manufacturer" value={asset.manufacturer} />
-            <DetailItem label="Model" value={asset.model} />
-            <DetailItem label="Serial Number" value={asset.serialNumber} />
+            <DetailItem label="Asset ID" value={currentAsset.assetId} />
+            <DetailItem label="Asset Name" value={currentAsset.assetName} />
+            <DetailItem label="Category" value={currentAsset.category} />
+            <DetailItem label="Manufacturer" value={currentAsset.manufacturer} />
+            <DetailItem label="Model" value={currentAsset.model} />
+            <DetailItem label="Serial Number" value={currentAsset.serialNumber} />
             <DetailItem
               label="Installation Date"
-              value={formatDate(asset.installationDate)}
+              value={formatDate(currentAsset.installationDate)}
             />
             <DetailItem
               label="Expected Service Life"
               value={
-                asset.expectedServiceLifeYears
-                  ? `${asset.expectedServiceLifeYears} years`
+                currentAsset.expectedServiceLifeYears
+                  ? `${currentAsset.expectedServiceLifeYears} years`
                   : "—"
               }
             />
-            <DetailItem label="Criticality" value={asset.criticality} />
+            <DetailItem label="Criticality" value={currentAsset.criticality} />
           </div>
         </section>
 
@@ -87,18 +112,18 @@ const AssetView = ({ asset, onClose }) => {
         <section className="mt-7">
           <h3 className="mb-4 font-semibold">Current Condition</h3>
           <div className="grid grid-cols-2 gap-5">
-            <DetailItem label="Health Status" value={asset.healthStatus} />
+            <DetailItem label="Health Status" value={currentAsset.healthStatus} />
             <DetailItem
               label="Asset Health Index (AHI)"
-              value={asset.healthStatus === "Not Assessed" ? "Not Assessed" : (asset.healthScore ?? "Not Assessed")}
+              value={currentAsset.healthStatus === "Not Assessed" ? "Not Assessed" : (currentAsset.healthScore ?? "Not Assessed")}
             />
             <DetailItem
               label="Maintenance Priority"
-              value={asset.maintenancePriority}
+              value={currentAsset.maintenancePriority}
             />
             <DetailItem
               label="Maintenance Priority Index (MPI)"
-              value={asset.maintenancePriorityScore ?? "Not Assessed"}
+              value={currentAsset.maintenancePriorityScore ?? "Not Assessed"}
             />
           </div>
         </section>
@@ -107,7 +132,7 @@ const AssetView = ({ asset, onClose }) => {
         <section className="mt-7">
           <h3 className="mb-4 font-semibold">Latest Readings</h3>
 
-          {asset.readings?.length > 0 ? (
+          {currentAsset.readings?.length > 0 ? (
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50">
@@ -126,7 +151,7 @@ const AssetView = ({ asset, onClose }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {asset.readings.map((reading, index) => (
+                  {currentAsset.readings.map((reading, index) => (
                     <tr key={index} className="border-t">
                       <td className="p-3">{reading.parameter}</td>
                       <td className="p-3">{reading.value ?? "—"}</td>
@@ -155,23 +180,23 @@ const AssetView = ({ asset, onClose }) => {
           <div className="grid grid-cols-2 gap-5">
             <DetailItem
               label="Last Maintenance Date"
-              value={formatDate(asset.lastMaintenanceDate)}
+              value={formatDate(currentAsset.lastMaintenanceDate)}
             />
             <DetailItem
               label="Next Maintenance Date"
-              value={formatDate(asset.nextMaintenanceDate)}
+              value={formatDate(currentAsset.nextMaintenanceDate)}
             />
             <DetailItem
               label="Maintenance Interval"
               value={
-                asset.maintenanceIntervalDays
-                  ? `${asset.maintenanceIntervalDays} days`
+                currentAsset.maintenanceIntervalDays
+                  ? `${currentAsset.maintenanceIntervalDays} days`
                   : "—"
               }
             />
             <DetailItem
               label="Maintenance Status"
-              value={getMaintenanceStatus(asset.nextMaintenanceDate)}
+              value={getMaintenanceStatus(currentAsset.nextMaintenanceDate)}
             />
           </div>
         </section>
@@ -190,7 +215,7 @@ const AssetView = ({ asset, onClose }) => {
                 type="date"
                 value={maintenanceDate}
                 onChange={(e) => setMaintenanceDate(e.target.value)}
-                max={new Date().toISOString().split("T")[0]}
+                max={getLocalTodayDate()}
                 required
                 className="w-full rounded-lg border p-2 text-sm"
               />
@@ -226,7 +251,7 @@ const AssetView = ({ asset, onClose }) => {
                 <tbody>
                   {[...history].reverse().map((item, index) => (
                     <tr key={item._id || index} className="border-t">
-                      <td className="p-3">{asset.assetId}</td>
+                      <td className="p-3">{currentAsset.assetId}</td>
                       <td className="p-3">
                         {formatDate(item.maintenanceDate)}
                       </td>

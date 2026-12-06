@@ -172,26 +172,51 @@ async function updateAssetController(req, res) {
       assetAgeYears,
       nextMaintenanceDate,
       maintenanceHistory,
+      healthScore: _healthScore,
+      healthStatus: _healthStatus,
+      maintenancePriorityScore: _maintenancePriorityScore,
+      maintenancePriority: _maintenancePriority,
+      readings: incomingReadings,
       createdBy,
       updatedBy,
+      __v,
+      createdAt,
+      updatedAt,
       ...updates
     } = req.body;
+
+    const categoryChanged =
+      updates.category !== undefined && updates.category !== asset.category;
 
     // Apply the updated asset details
     Object.assign(asset, updates);
 
-    // Re-evaluate readings and recalculate AHI if readings are updated
-    if (req.body.readings) {
-      const evaluatedReadings = req.body.readings.map((reading) => {
+    // Re-evaluate readings and recalculate AHI if readings or category are updated
+    const hasReadingsUpdate = Array.isArray(incomingReadings);
+
+    if (hasReadingsUpdate || categoryChanged) {
+      const sourceReadings = hasReadingsUpdate
+        ? incomingReadings
+        : asset.readings || [];
+
+      const evaluatedReadings = sourceReadings.map((reading) => {
+        const plainReading =
+          typeof reading.toObject === "function" ? reading.toObject() : reading;
+        const manualCondition =
+          plainReading.manualCondition ??
+          (plainReading.assessmentType === "manual"
+            ? plainReading.condition
+            : undefined);
+
         const result = evaluateCondition(
           asset.category,
-          reading.parameter,
-          reading.value,
-          reading.manualCondition
+          plainReading.parameter,
+          plainReading.value,
+          manualCondition
         );
 
         return {
-          ...reading,
+          ...plainReading,
           condition: result.condition,
           assessmentType: result.assessmentType,
           updatedBy: req.user.userId

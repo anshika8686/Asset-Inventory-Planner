@@ -25,7 +25,24 @@ const initialFormData = {
 const formatDate = (date) => {
   if (!date) return "";
 
-  return new Date(date).toISOString().split("T")[0];
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "";
+
+  const year = parsedDate.getUTCFullYear();
+  const month = String(parsedDate.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsedDate.getUTCDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+// Returns today's date in the browser's local timezone as YYYY-MM-DD
+const getLocalTodayDate = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 };
 
 const AssetForm = ({
@@ -53,6 +70,7 @@ const AssetForm = ({
         reading.assessmentType === "manual" ? reading.condition : "",
     }))
   );
+  const [lastMaintenanceError, setLastMaintenanceError] = useState("");
 
   // 1. Update a form field
   const handleChange = (e) => {
@@ -63,6 +81,10 @@ const AssetForm = ({
       [name]: value,
     }));
 
+    if (name === "lastMaintenanceDate") {
+      setLastMaintenanceError("");
+    }
+
     // Reset readings if the asset category changes
     if (name === "category") {
       setReadings([]);
@@ -71,12 +93,23 @@ const AssetForm = ({
 
   // 2. Prepare form data before sending it to the parent
   const preparePayload = () => ({
-    ...formData,
+    assetId: formData.assetId,
+    assetName: formData.assetName,
+    category: formData.category,
+    manufacturer: formData.manufacturer,
+    model: formData.model,
+    serialNumber: formData.serialNumber,
+    installationDate: formData.installationDate,
     expectedServiceLifeYears: Number(formData.expectedServiceLifeYears),
+    criticality: formData.criticality,
+    lastMaintenanceDate: formData.lastMaintenanceDate,
     maintenanceIntervalDays: Number(formData.maintenanceIntervalDays),
     readings: readings.map((reading) => ({
       parameter: reading.parameter,
-      value: reading.value === "" ? null : Number(reading.value),
+      value:
+        reading.value === "" || reading.value === null || reading.value === undefined
+          ? null
+          : Number(reading.value),
       ...(reading.manualCondition && {
         manualCondition: reading.manualCondition,
       }),
@@ -87,6 +120,16 @@ const AssetForm = ({
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    const localToday = getLocalTodayDate();
+    if (
+      formData.lastMaintenanceDate &&
+      formData.lastMaintenanceDate > localToday
+    ) {
+      setLastMaintenanceError("Last maintenance date cannot be in the future.");
+      return;
+    }
+
+    setLastMaintenanceError("");
     const payload = preparePayload();
     onSubmit(payload);
   };
@@ -206,6 +249,8 @@ const AssetForm = ({
             type="date"
             value={formData.lastMaintenanceDate}
             onChange={handleChange}
+            max={getLocalTodayDate()}
+            error={lastMaintenanceError}
           />
 
           <InputField
