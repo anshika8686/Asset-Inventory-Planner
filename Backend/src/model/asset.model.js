@@ -92,6 +92,7 @@ const assetSchema = new mongoose.Schema(
           type: Date,
           default: Date.now,
         },
+
         condition: {
           type: String,
           enum: ["Normal", "Caution", "Warning", "Critical", "Not Assessed"],
@@ -103,12 +104,14 @@ const assetSchema = new mongoose.Schema(
           enum: ["automatic", "manual", "not-assessed"],
           default: "not-assessed",
         },
+
         updatedBy: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "User",
         },
       },
     ],
+    
     healthScore: {
       type: Number,
       default: 0,

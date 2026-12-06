@@ -1,8 +1,9 @@
+//CRUD OPERATIONS FOR AN ASSET
 const Asset = require("../model/asset.model");
 const { evaluateCondition } = require("../utils/conditionEvaluator");
 const { calculateAssetHealth } = require("../utils/calculateAssetHealth");
 const {calculateMaintenancePriority} = require("../utils/calculatePriorityIndex");
-// Calculate asset age in years
+// Calculate asset age in years->For calc of MPI
 function calculateAssetAge(installationDate) {
   if (!installationDate) return null;
 
@@ -13,7 +14,7 @@ function calculateAssetAge(installationDate) {
   );
 }
 
-// Calculate next maintenance date
+// Calculate next maintenance date-> to mention whether the maintenance is overdue or not 
 function calculateNextMaintenanceDate(lastMaintenanceDate, intervalDays) {
   if (!lastMaintenanceDate || !intervalDays) return null;
 
@@ -109,7 +110,7 @@ async function getAllAssetsController(req, res) {
     console.log("Search query:", req.query);
     const { assetId } = req.query;
 
-    // Build search filter
+    // Build (search) filter
     const filter = {};
 
     if (assetId) {
@@ -135,7 +136,6 @@ async function getAllAssetsController(req, res) {
   }
 }
 
-
 // Get a single asset
 async function getAssetController(req, res) {
   try {
@@ -156,7 +156,6 @@ async function getAssetController(req, res) {
 }
 
 // Update an asset
-
 async function updateAssetController(req, res) {
   try {
     const asset = await Asset.findById(req.params.id);
@@ -172,10 +171,6 @@ async function updateAssetController(req, res) {
       assetAgeYears,
       nextMaintenanceDate,
       maintenanceHistory,
-      healthScore: _healthScore,
-      healthStatus: _healthStatus,
-      maintenancePriorityScore: _maintenancePriorityScore,
-      maintenancePriority: _maintenancePriority,
       readings: incomingReadings,
       createdBy,
       updatedBy,
@@ -192,12 +187,12 @@ async function updateAssetController(req, res) {
     Object.assign(asset, updates);
 
     // Re-evaluate readings and recalculate AHI if readings or category are updated
-    const hasReadingsUpdate = Array.isArray(incomingReadings);
+    const hasReadingsUpdate = Array.isArray(incomingReadings);//check if incoming reading is an array and store boolean result
 
     if (hasReadingsUpdate || categoryChanged) {
       const sourceReadings = hasReadingsUpdate
         ? incomingReadings
-        : asset.readings || [];
+        : asset.readings || [];//reading updates : true-> add incoming reading else add original one
 
       const evaluatedReadings = sourceReadings.map((reading) => {
         const plainReading =
@@ -208,7 +203,7 @@ async function updateAssetController(req, res) {
             ? plainReading.condition
             : undefined);
 
-        const result = evaluateCondition(
+        const result = evaluateCondition( //returns condition and assessment type
           asset.category,
           plainReading.parameter,
           plainReading.value,

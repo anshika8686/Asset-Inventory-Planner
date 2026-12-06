@@ -1,3 +1,4 @@
+//THIS CONTAIN ALL THE LOGIC ON HOW THE CONDITION IS EVALUATED
 //Contains all the predefined threshold values
 const assetConfig=require("../config/assetConfig")
 //RETURNS WHOLE CONFIG
@@ -79,7 +80,7 @@ function evaluateManualCondition(manualCondition) {
   };
 }
 
-//CHECK THE CONDITION
+//CHECK THE CONDITION->MAIN FUNCTION
 function evaluateCondition(
   assetType,
   parameterName,
